@@ -1,9 +1,9 @@
 #imports libraries used for fastapi
 from fastapi import FastAPI
-from src.routes.meta_routes import router as metaroutes
+from src.routes.routes import router as routes
 from contextlib import asynccontextmanager
 from src.core.inngest_client import get_inngest
-from src.functions.inngest_functions import say_hello
+from src.functions.inngest_functions import say_hello, make_report
 import inngest.fast_api
 
 
@@ -23,9 +23,8 @@ app = FastAPI(lifespan=lifespan)
 #serve the endpoint 
 inngest_client = get_inngest()
 
-inngest.fast_api.serve(app, inngest_client, [say_hello], serve_path="/api/inngest")
-
+inngest.fast_api.serve(app, inngest_client, [say_hello, make_report], serve_path="/api/inngest")
 
 
 #Links router object from different .py files to app object
-app.include_router(metaroutes)
+app.include_router(routes)

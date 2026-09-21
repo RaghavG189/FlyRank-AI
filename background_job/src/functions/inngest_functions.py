@@ -2,10 +2,14 @@
 import inngest
 from fastapi import APIRouter
 from src.core.inngest_client import get_inngest
+from src.core.report_store import get_report
 import datetime
 
 
 inngest_client = get_inngest()
+
+reports = get_report()
+
 
 
 @inngest_client.create_function(fn_id="say_hello", trigger=inngest.TriggerEvent(event="test/hello"),)
@@ -15,3 +19,23 @@ async def say_hello(ctx: inngest.Context) -> str:
     await ctx.step.sleep(step_id= "pause 5 seconds", duration=datetime.timedelta(seconds=5))
 
     return "Hello from the background!"
+
+
+
+@inngest_client.create_function(fn_id="make_report", trigger=inngest.TriggerEvent(event="report/requested"))
+async def make_report(ctx: inngest.Context):
+
+    def update_report(ctx: inngest.Context, reports: dict):
+
+        data = dict(ctx.event.data)
+        id = data["id"]
+
+        report = reports[id]
+
+        report['status'] = 'done'
+
+
+    await ctx.step.sleep(step_id="do-the-slow- work", duration=datetime.timedelta(seconds=8))
+    await ctx.step.run("build-report", update_report, ctx, reports)
+
+
