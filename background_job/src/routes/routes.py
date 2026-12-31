@@ -25,9 +25,13 @@ class ReportInput(BaseModel): #User input schema for reports
 
     topic: str
 
-#Endpoint that calls create_report function
+#Endpoint that calls make_report function
 @router.post("/reports", status_code=202)
 async def report(reportinput: ReportInput):
+
+    if reportinput.topic.strip() == None:
+
+        raise HTTPException(status_code=400, detail="Need to a value for topic.")
 
     global id
     id += 1
