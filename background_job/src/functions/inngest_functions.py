@@ -4,6 +4,7 @@ from fastapi import APIRouter
 from src.core.inngest_client import get_inngest
 from src.core.report_store import get_report
 import datetime
+import json
 
 
 inngest_client = get_inngest()
@@ -20,8 +21,18 @@ async def say_hello(ctx: inngest.Context) -> str:
     return "Hello from the background!"
 
 
+#Create function to handle failed report
+async def failed_report(ctx: inngest.Context):
 
-@inngest_client.create_function(fn_id="make_report", trigger=inngest.TriggerEvent(event="report/requested"), retries=2)
+    data = dict(ctx.event.data)
+
+    id = data['event']['data']['id']
+    report = reports[id]
+
+    report['status'] = 'failed'
+    
+
+@inngest_client.create_function(fn_id="make_report", trigger=inngest.TriggerEvent(event="report/requested"), retries=2, on_failure=failed_report)
 async def make_report(ctx: inngest.Context):
 
     def update_report(ctx: inngest.Context, reports: dict):
@@ -41,3 +52,16 @@ async def make_report(ctx: inngest.Context):
 
     await ctx.step.sleep(step_id="do-the-slow- work", duration=datetime.timedelta(seconds=8))
     await ctx.step.run("build-report", update_report, ctx, reports)
+
+
+#Uses cron to run periodically - every minute
+@inngest_client.create_function(fn_id="heartbeat", trigger=inngest.TriggerCron(cron="* * * * *"),)
+async def log_reports(ctx: inngest.Context):
+
+    pending = sum(1 for report in reports.values() if report['status'] == 'pending') 
+    done = sum(1 for report in reports.values() if report['status'] == 'done') 
+    failed = sum(1 for report in reports.values() if report['status'] == 'failed') 
+
+    ctx.logger.info(f"Pending: {pending}, Done: {done}, Failed: {failed}")
+
+    return f"Pending: {pending}, Done: {done}, Failed: {failed}"
