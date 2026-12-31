@@ -41,10 +41,16 @@ cron expression: 0 22 * * 7 Will run every Sunday at 22:00
 
 ## Output Screenshots
 Calling POST endpoint:
-
-
+<img width="1547" height="570" alt="Screenshot 2026-12-31 160044" src="https://github.com/user-attachments/assets/c994a14a-1658-4678-b96b-9f4a44109a96" />
 
 Getting report 1 Before:
-
+<img width="1504" height="575" alt="Screenshot 2026-12-31 160139" src="https://github.com/user-attachments/assets/21562cfe-0fa6-4f8d-a108-f816258b939b" />
 
 Getting report 1 After:
+<img width="1591" height="533" alt="Screenshot 2026-12-31 160158" src="https://github.com/user-attachments/assets/06f93b53-13c8-4f57-99ef-b6b463dff369" />
+
+Inngest Dev Server Runs:
+<img width="1483" height="234" alt="Screenshot 2026-12-31 160219" src="https://github.com/user-attachments/assets/f9763502-be39-435b-a0f1-6771cc3f6d4e" />
+
+
+
